@@ -384,14 +384,12 @@ class WStatCountsStatistic(CountsStatistic):
     """
 
     def __init__(self, n_on, n_off, alpha, mu_sig=None):
-        self.n_on = np.asanyarray(n_on)
-        self.n_off = np.asanyarray(n_off)
-        self.alpha = np.asanyarray(alpha)
-
         if mu_sig is None:
-            self.mu_sig = np.zeros_like(self.n_on)
-        else:
-            self.mu_sig = np.asanyarray(mu_sig)
+            mu_sig = 0
+
+        self.n_on, self.n_off, self.alpha, self.mu_sig = np.broadcast_arrays(
+            n_on, n_off, alpha, mu_sig, subok=True
+        )
 
     @property
     def n_bkg(self):
@@ -473,9 +471,13 @@ class WStatCountsStatistic(CountsStatistic):
         n_on = self.n_on.sum(axis=axis)
         n_off = self.n_off.sum(axis=axis)
         alpha = self.n_bkg.sum(axis=axis) / n_off
-        return WStatCountsStatistic(n_on=n_on, n_off=n_off, alpha=alpha)
+        mu_sig = self.mu_sig.sum(axis=axis)
+        return WStatCountsStatistic(n_on=n_on, n_off=n_off, alpha=alpha, mu_sig=mu_sig)
 
     def __getitem__(self, key):
         return WStatCountsStatistic(
-            n_on=self.n_on[key], n_off=self.n_off[key], alpha=self.alpha[key]
+            n_on=self.n_on[key],
+            n_off=self.n_off[key],
+            alpha=self.alpha[key],
+            mu_sig=self.mu_sig[key],
         )

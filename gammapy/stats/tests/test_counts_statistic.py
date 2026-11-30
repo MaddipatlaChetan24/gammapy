@@ -256,6 +256,28 @@ def test_wstat_sum():
     assert_allclose(stat_sum.n_bkg, (10, 14, 26))
 
 
+def test_wstat_scalar_alpha():
+    stat = WStatCountsStatistic(n_on=[10, 20], n_off=[5, 8], alpha=0.5)
+    ref = WStatCountsStatistic(n_on=[10, 20], n_off=[5, 8], alpha=[0.5, 0.5])
+
+    assert_allclose(stat.compute_errn(), ref.compute_errn())
+    assert_allclose(stat.compute_errp(), ref.compute_errp())
+    assert_allclose(stat.compute_upper_limit(), ref.compute_upper_limit())
+    assert_allclose(
+        stat.n_sig_matching_significance(3), ref.n_sig_matching_significance(3)
+    )
+    assert_allclose(stat[1].n_sig, 16)
+
+
+def test_wstat_mu_sig_getitem_sum():
+    stat = WStatCountsStatistic(
+        n_on=[10, 20], n_off=[5, 8], alpha=[0.5, 0.5], mu_sig=[1, 2]
+    )
+
+    assert_allclose(stat[0].n_sig, 6.5)
+    assert_allclose(stat.sum().n_sig, stat.n_sig.sum())
+
+
 def test_CountStatistic_str():
     cash = CashCountsStatistic(n_on=4, mu_bkg=2)
     assert "Predicted background counts" in str(cash)
